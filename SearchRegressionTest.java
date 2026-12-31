@@ -69,6 +69,36 @@ public class SearchRegressionTest {
         }
     }
 
+    private static void checkComparison() {
+        int[][] samples = {{}, {3}, {9, 2, 4, 1, 7}, {4, 4, 4},
+                {Integer.MAX_VALUE, -1, 0, Integer.MIN_VALUE}};
+        for (int[] array : samples) {
+            int[] before = array.clone();
+            int[] sorted = array.clone();
+            Arrays.sort(sorted);
+            for (int target : new int[]{Integer.MIN_VALUE, -1, 0, 3, 4, 8, 9, Integer.MAX_VALUE}) {
+                SearchComparison.Result[] rows = SearchComparison.compare(array, target);
+                if (rows.length != 4) throw new AssertionError("Missing comparisons");
+                for (SearchComparison.Result row : rows) {
+                    if (Arrays.binarySearch(sorted, target) < 0 ? row.index != -1 :
+                            row.index < 0 || row.index >= sorted.length || sorted[row.index] != target) {
+                        throw new AssertionError("Invalid comparison result for " + target);
+                    }
+                    if (row.rounds < 0 || row.rounds > array.length) throw new AssertionError("Bad round count");
+                }
+                String report = SearchComparison.report(array, target);
+                if (!Arrays.equals(array, before)) throw new AssertionError("Original input changed");
+                for (String name : new String[]{"顺序", "二分", "三分", "插值"}) {
+                    if (!report.contains(name)) throw new AssertionError("Missing " + name);
+                }
+            }
+        }
+        SearchComparison.Result[] rows = SearchComparison.compare(samples[2], 9);
+        if (rows[0].rounds != 5 || rows[1].rounds != 3 || rows[2].rounds != 2 || rows[3].rounds != 1) {
+            throw new AssertionError("Unexpected rounds for target 9");
+        }
+    }
+
     public static void main(String[] args) {
         PrintStream console = System.out;
         // 批量测试时不逐项打印算法的比较次数。
@@ -77,6 +107,7 @@ public class SearchRegressionTest {
         })) {
             System.setOut(quiet);
             checkGeneration();
+            checkComparison();
             for (int length = 0; length <= 8; length++) {
                 checkPeaks(new int[length], 0);
             }
