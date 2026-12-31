@@ -22,6 +22,7 @@ algorithm_exper2/
 ├── ArrayState.java            // 数组排序状态判断
 ├── SequentialSearch.java      // 顺序查找
 ├── SearchAlgorithms.java      // 二分 / 三分 / 插值查找
+├── SearchRegressionTest.java  // 峰值和插值查找边界测试
 ├── PeakFinding.java           // 峰值查找（二分 / 三分）
 ├── KthSmallestElement.java    // 第 k 小元素（蛮力 / 排序 / 快速选择）
 └── README.md
@@ -38,9 +39,14 @@ algorithm_exper2/
 
 ```bash
 # 在项目根目录的上一级执行
-javac algorithm_exper2/*.java
+javac -encoding UTF-8 algorithm_exper2/*.java
 java algorithm_exper2.Main
+
+# 运行不依赖额外库的边界测试
+java algorithm_exper2.SearchRegressionTest
 ```
+
+两种峰值查找对空数组均返回 `-1`。对于非空数组，返回不小于相邻元素的局部峰值下标。严格单峰数组的峰值也是全局最大值。插值查找要求输入按非降序排列，允许重复值。
 
 ## 使用示例
 

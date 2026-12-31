@@ -59,15 +59,15 @@ public class SearchAlgorithms {
         int comparisons = 0;
         while (left <= right && target >= array[left] && target <= array[right]) {
             comparisons++;
-            if (left == right) {
-                if (array[left] == target) {
-                    System.out.println("比较次数：" + comparisons);
-                    return left;
-                }
+            if (array[left] == array[right]) {
+                // 循环条件已保证目标值等于两个端点。
                 System.out.println("比较次数：" + comparisons);
-                return -1;
+                return left;
             }
-            int pos = left + ((target - array[left]) * (right - left)) / (array[right] - array[left]);
+            // 在减法前扩展为 long，避免跨越整个 int 范围时溢出。
+            long span = (long) array[right] - array[left];
+            long offset = (long) target - array[left];
+            int pos = left + (int) (offset * (right - left) / span);
             if (array[pos] == target) {
                 System.out.println("比较次数：" + comparisons);
                 return pos;
