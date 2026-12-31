@@ -2,9 +2,6 @@ package algorithm_exper2;
 
 import java.util.Scanner;
 
-
-import java.util.Scanner;
-
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -18,6 +15,7 @@ public class Main {
             System.out.println("4. 多种查找方法");
             System.out.println("5. 查找最大值或最小值");
             System.out.println("6. 查找第k个最小元素");
+            System.out.println("7. 对比四种查找算法");
             System.out.println("0. 退出");
             int choice = scanner.nextInt();
 
@@ -27,7 +25,12 @@ public class Main {
                     int n = scanner.nextInt();
                     System.out.println("选择生成方式：1. 随机生成 2. 手动输入");
                     int genChoice = scanner.nextInt();
-                    array = ArrayGenerator.generateArray(n, genChoice == 1);
+                    try {
+                        array = ArrayGenerator.generateArray(n, genChoice == 1, scanner);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                        break;
+                    }
                     System.out.println("生成的数组：");
                     for (int num : array) {
                         System.out.print(num + " ");
@@ -123,6 +126,14 @@ public class Main {
                                 System.out.println("无效选择。");
                         }
                         System.out.println("第" + k + "个最小元素：" + kthElement);
+                    }
+                    break;
+                case 7:
+                    if (array == null) {
+                        System.out.println("请先生成数组。");
+                    } else {
+                        System.out.println("请输入要对比查找的元素：");
+                        System.out.print(SearchComparison.report(array, scanner.nextInt()));
                     }
                     break;
                 case 0:
