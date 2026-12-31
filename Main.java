@@ -2,9 +2,6 @@ package algorithm_exper2;
 
 import java.util.Scanner;
 
-
-import java.util.Scanner;
-
 public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
@@ -27,7 +24,12 @@ public class Main {
                     int n = scanner.nextInt();
                     System.out.println("选择生成方式：1. 随机生成 2. 手动输入");
                     int genChoice = scanner.nextInt();
-                    array = ArrayGenerator.generateArray(n, genChoice == 1);
+                    try {
+                        array = ArrayGenerator.generateArray(n, genChoice == 1, scanner);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                        break;
+                    }
                     System.out.println("生成的数组：");
                     for (int num : array) {
                         System.out.print(num + " ");

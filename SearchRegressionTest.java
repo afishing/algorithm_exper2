@@ -3,6 +3,7 @@ package algorithm_exper2;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.Arrays;
+import java.util.Scanner;
 
 public class SearchRegressionTest {
     private static void checkPeak(int[] array, int index) {
@@ -36,6 +37,38 @@ public class SearchRegressionTest {
         }
     }
 
+    private static void checkGeneration() {
+        for (int n : new int[]{0, 1, 999, 1000}) {
+            int[] data = ArrayGenerator.generateArray(n, true);
+            if (data.length != n) throw new AssertionError("Wrong length: " + n);
+            boolean[] seen = new boolean[1000];
+            for (int value : data) {
+                if (value < 0 || value >= seen.length || seen[value]) {
+                    throw new AssertionError("Invalid random value: " + value);
+                }
+                seen[value] = true;
+            }
+        }
+        for (int n : new int[]{-1, 1001, Integer.MAX_VALUE}) {
+            try {
+                ArrayGenerator.generateArray(n, true);
+                throw new AssertionError("Accepted invalid length: " + n);
+            } catch (IllegalArgumentException expected) {
+                // 在分配数组和抽取随机数前拒绝无效长度。
+            }
+        }
+        // 手动输入不受随机范围限制，重复值需重新读取，菜单输入仍可用。
+        StringBuilder input = new StringBuilder("0 ");
+        for (int i = 0; i <= 1000; i++) input.append(i).append(' ');
+        try (Scanner scanner = new Scanner(input.append("-1").toString())) {
+            int[] manual = ArrayGenerator.generateArray(1001, false, scanner);
+            for (int i = 0; i <= 1000; i++) {
+                if (manual[i] != i) throw new AssertionError("Wrong input at " + i);
+            }
+            if (scanner.nextInt() != -1) throw new AssertionError("Menu input lost");
+        }
+    }
+
     public static void main(String[] args) {
         PrintStream console = System.out;
         // 批量测试时不逐项打印算法的比较次数。
@@ -43,6 +76,7 @@ public class SearchRegressionTest {
             public void write(int value) {}
         })) {
             System.setOut(quiet);
+            checkGeneration();
             for (int length = 0; length <= 8; length++) {
                 checkPeaks(new int[length], 0);
             }
